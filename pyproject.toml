@@ -2,7 +2,12 @@
 name = "mcp-adk-refund-platform"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "fastmcp>=4.2.6",
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
+    "tavily-python>=0.8.5",
+]
 
 [tool.uv.workspace]
 members = [
