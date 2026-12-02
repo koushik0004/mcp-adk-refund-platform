@@ -1,4 +1,4 @@
-.PHONY: help sync check check-mcp check-api check-adk setup-db run-api run-mcp run-all test-mcp-datetime clean
+.PHONY: help sync check check-mcp check-api check-adk setup-db run-api run-mcp run-adk-api run-adk-web run-all test-mcp-datetime clean
 
 help: ## Show available Makefile targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -26,13 +26,24 @@ run-api: ## Start the FastAPI server for api-service
 run-mcp: ## Start the FastMCP server for mcp-service
 	@set -a && . mcp-service/.env && set +a && uv run --package mcp-service uvicorn server:app --app-dir mcp-service --reload --port $$FAST_MCP_PORT
 
-run-all: ## Start api-service first, then mcp-service
-	@set -a && . api-service/.env && . mcp-service/.env && set +a; \
+run-adk-api: ## Start the FastAPI server for adk-service
+	@set -a && . adk-service/.env && set +a && uv run --package adk-service uvicorn app:app --app-dir adk-service --reload --port $$ADK_API_RUN_PORT
+
+run-adk-web: ## Start the ADK Web UI for adk-service
+	@set -a && . adk-service/.env && set +a && uv run --package adk-service adk web --port $$ADK_WEB_RUN_PORT adk-service
+
+run-all: ## Start api-service, then mcp-service, then adk-service (api + web)
+	@set -a && . api-service/.env && . mcp-service/.env && . adk-service/.env && set +a; \
 	uv run --package api-service uvicorn main:app --app-dir api-service --reload --port $$FASTAPI_RUNING_PORT & \
 	API_PID=$$!; \
-	trap 'kill $$API_PID 2>/dev/null || true' EXIT INT TERM; \
+	trap 'kill $$API_PID $$MCP_PID $$ADK_API_PID 2>/dev/null || true' EXIT INT TERM; \
 	sleep 2; \
-	uv run --package mcp-service uvicorn server:app --app-dir mcp-service --reload --port $$FAST_MCP_PORT
+	uv run --package mcp-service uvicorn server:app --app-dir mcp-service --reload --port $$FAST_MCP_PORT & \
+	MCP_PID=$$!; \
+	sleep 2; \
+	uv run --package adk-service uvicorn app:app --app-dir adk-service --reload --port $$ADK_API_RUN_PORT & \
+	ADK_API_PID=$$!; \
+	uv run --package adk-service adk web --port $$ADK_WEB_RUN_PORT adk-service
 
 # --- Testing ---
 test-mcp-datetime: ## Test get_location_datetime_via_search tool on running MCP server

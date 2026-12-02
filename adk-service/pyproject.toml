@@ -3,7 +3,10 @@ name = "adk-service"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "fastapi",
     "google-adk[eval]>=2.15.1",
     "litellm>=1.106.5,<1.110.0",
+    "pydantic",
     "python-dotenv",
+    "uvicorn[standard]",
 ]

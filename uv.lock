@@ -36,16 +36,22 @@ name = "adk-service"
 version = "0.1.0"
 source = { virtual = "adk-service" }
 dependencies = [
+    { name = "fastapi" },
     { name = "google-adk", extra = ["eval"] },
     { name = "litellm" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi" },
     { name = "google-adk", extras = ["eval"], specifier = ">=2.15.1" },
     { name = "litellm", specifier = ">=1.106.5,<1.110.0" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
+    { name = "uvicorn", extras = ["standard"] },
 ]
 
 [[package]]
