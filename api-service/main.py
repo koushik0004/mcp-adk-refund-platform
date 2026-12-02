@@ -60,7 +60,8 @@ def get_enrollment(enrollment_id: str):
         raise HTTPException(status_code=404, detail="Enrollment not found")
     return dict(row)
 
-def list_student_enrollments(student_id: str):
+@app.get("/enrollments")
+def list_student_enrollments(student_id: str | None = None):
     with get_conn() as conn:
         student = conn.execute(
             "SELECT student_id FROM students WHERE student_id = ?",

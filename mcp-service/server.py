@@ -53,14 +53,14 @@ async def get_enrollment(enrollment_id: str) -> Any:
 @mcp.tool
 async def get_refund_status(enrollment_id: str) -> Any:
     """Read refund details or status for an enrollment from the FastAPI service."""
-    return await _request_json("GET", f"/refunds/{enrollment_id}")
+    return await _request_json("GET", f"/enrollments/{enrollment_id}/status")
 
 @mcp.tool
 async def request_refund(enrollment_id: str, reason: str) -> Any:
     """Submit a refund request for an enrollment through the FastAPI service."""
     return await _request_json(
         "POST",
-        "/refunds",
+        f"/enrollments/{enrollment_id}/request-refund",
         json={"enrollment_id": enrollment_id, "reason": reason},
     )
 
